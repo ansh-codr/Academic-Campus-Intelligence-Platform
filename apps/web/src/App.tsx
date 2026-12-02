@@ -1,4 +1,3 @@
-import { AdminAnonymousReportsPage } from '@/pages/admin/AdminAnonymousReportsPage';
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation, Link } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -37,6 +36,7 @@ const ProfilePage = React.lazy(() => import('@/pages/student/ProfilePage').then(
 const SettingsPage = React.lazy(() => import('@/pages/student/SettingsPage').then((module) => ({ default: module.SettingsPage })));
 
 // Admin Portal Pages
+const AdminAnonymousReportsPage = React.lazy(() => import('@/pages/admin/AdminAnonymousReportsPage').then((module) => ({ default: module.AdminAnonymousReportsPage })));
 const AdminDashboardPage = React.lazy(() => import('@/pages/admin/AdminDashboardPage').then((module) => ({ default: module.AdminDashboardPage })));
 const AdminEnrollmentsPage = React.lazy(() => import('@/pages/admin/AdminEnrollmentsPage').then((module) => ({ default: module.AdminEnrollmentsPage })));
 const AdminStudentsPage = React.lazy(() => import('@/pages/admin/AdminStudentsPage').then((module) => ({ default: module.AdminStudentsPage })));

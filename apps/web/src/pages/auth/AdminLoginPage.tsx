@@ -59,7 +59,7 @@ export const AdminLoginPage: React.FC = () => {
     <div className="min-h-[85vh] flex items-center justify-center px-4 py-12">
       <div className="max-w-md w-full space-y-6">
         <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-500 to-rose-500 flex items-center justify-center text-white mx-auto shadow-lg">
+          <div className="auth-emblem">
             <ShieldAlert className="w-6 h-6" />
           </div>
           <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
@@ -88,7 +88,7 @@ export const AdminLoginPage: React.FC = () => {
           </div>
         )}
 
-        <Card className="p-6 sm:p-8">
+        <Card className="auth-panel p-6 sm:p-8">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <Input
               label="Staff / Administrator Email"
@@ -112,7 +112,7 @@ export const AdminLoginPage: React.FC = () => {
               className="w-full mt-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold"
               isLoading={isSubmitting}
             >
-              <span>Access Admin Command</span>
+              <span>Sign in to staff portal</span>
               <ArrowRight className="w-4 h-4 ml-1" />
             </Button>
           </form>

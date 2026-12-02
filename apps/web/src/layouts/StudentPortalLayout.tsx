@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { BrandMark } from '@/components/common/BrandMark';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
@@ -35,6 +36,24 @@ import { cn } from '@/lib/utils';
 export const StudentPortalLayout: React.FC = () => {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const closeNavigation = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    let frame: number;
+    const focusCloseButton = () => {
+      const button = closeNavigation.current;
+      if (!button || getComputedStyle(button).display === 'none') return;
+      if (getComputedStyle(button).visibility === 'visible') {
+        button.focus({ preventScroll: true });
+      } else {
+        frame = requestAnimationFrame(focusCloseButton);
+      }
+    };
+    frame = requestAnimationFrame(focusCloseButton);
+    return () => cancelAnimationFrame(frame);
+  }, [mobileOpen]);
+
   const [showNotifications, setShowNotifications] = useState(false);
   const [resending, setResending] = useState(false);
   const [resendStatus, setResendStatus] = useState<string | null>(null);
@@ -93,7 +112,8 @@ export const StudentPortalLayout: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen flex bg-[#f5f8fd] dark:bg-[#0b1220] text-slate-900 dark:text-slate-100">
+    <div className="campus-workspace student-workspace min-h-screen flex bg-[#f5f8fd] dark:bg-[#0b1220] text-slate-900 dark:text-slate-100">
+      <a href="#workspace-main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-white focus:text-slate-900 focus:px-4 focus:py-3">Skip to workspace content</a>
       {/* Mobile Backdrop */}
       {mobileOpen && (
         <div
@@ -104,28 +124,23 @@ export const StudentPortalLayout: React.FC = () => {
 
       {/* Sidebar Navigation */}
       <aside
+        id="student-navigation"
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && mobileOpen) {
+            setMobileOpen(false);
+            document.getElementById('student-navigation-toggle')?.focus();
+          }
+        }}
         className={cn(
-          'fixed lg:sticky top-0 h-screen z-50 flex flex-col border-r border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-[#101a2d] shadow-[8px_0_40px_rgba(15,23,42,.025)] transition-all duration-300',
+          'fixed lg:sticky top-0 h-screen z-50 flex flex-col border-r border-slate-200/80 dark:border-slate-800 bg-white/95 dark:bg-[#101a2d] shadow-[8px_0_40px_rgba(15,23,42,.025)] transition-[left,width] duration-300',
           collapsed ? 'w-20' : 'w-72',
-          mobileOpen ? 'left-0' : '-left-full lg:left-0'
+          mobileOpen ? 'visible left-0' : 'invisible -left-full lg:visible lg:left-0'
         )}
       >
         {/* Brand Header */}
         <div className="h-16 flex items-center justify-between px-4 border-b border-slate-100 dark:border-slate-800">
-          <Link to="/portal/overview" className="flex items-center gap-2.5 overflow-hidden">
-            <div className="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-tr from-brand-blue to-brand-cyan flex items-center justify-center text-white shadow-glow-blue">
-              <Bot className="w-5 h-5" />
-            </div>
-            {!collapsed && (
-              <div className="truncate">
-                <span className="font-extrabold text-base tracking-tight bg-gradient-to-r from-brand-blue to-brand-cyan bg-clip-text text-transparent">
-                  SolveSphere AI
-                </span>
-                <p className="text-[10px] text-slate-400 font-semibold uppercase tracking-wider">
-                  Student Portal
-                </p>
-              </div>
-            )}
+          <Link to="/portal/overview" aria-label={collapsed ? 'Student workspace' : undefined} className="min-w-0 overflow-hidden">
+            <BrandMark compact={collapsed} />
           </Link>
 
           <button
@@ -136,7 +151,10 @@ export const StudentPortalLayout: React.FC = () => {
           </button>
 
           <button
-            aria-label="Close navigation" onClick={() => setMobileOpen(false)}
+            ref={closeNavigation} aria-label="Close navigation" onClick={() => {
+              setMobileOpen(false);
+              document.getElementById('student-navigation-toggle')?.focus();
+            }}
             className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-600"
           >
             <X className="w-5 h-5" />
@@ -247,7 +265,7 @@ export const StudentPortalLayout: React.FC = () => {
         <header className="sticky top-0 z-30 h-16 bg-white/80 dark:bg-brand-surfaceDark/80 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 sm:px-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
-              aria-label="Open navigation" onClick={() => setMobileOpen(true)}
+              id="student-navigation-toggle" aria-label="Open navigation" aria-expanded={mobileOpen} aria-controls="student-navigation" onClick={() => setMobileOpen(true)}
               className="lg:hidden p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
             >
               <Menu className="w-5 h-5" />
@@ -310,9 +328,9 @@ export const StudentPortalLayout: React.FC = () => {
         )}
 
         {/* Dynamic Nested Page Content */}
-        <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full flex-1">
-          <Outlet />
-        </div>
+        <main id="workspace-main" tabIndex={-1} className="workspace-page p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full min-w-0 flex-1">
+          <div className="route-enter min-w-0" key={location.pathname}><Outlet /></div>
+        </main>
       </div>
     </div>
   );

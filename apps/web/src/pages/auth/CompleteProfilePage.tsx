@@ -119,7 +119,7 @@ export const CompleteProfilePage: React.FC = () => {
       <div className="min-h-[85vh] flex items-center justify-center px-4 py-12">
         <div className="max-w-lg w-full space-y-6">
           <div className="text-center space-y-2">
-            <div className="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 flex items-center justify-center mx-auto border border-amber-200 dark:border-amber-800 shadow-sm">
+            <div className="auth-emblem">
               <Clock className="w-6 h-6 animate-pulse" />
             </div>
             <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
@@ -130,7 +130,7 @@ export const CompleteProfilePage: React.FC = () => {
             </p>
           </div>
 
-          <Card className="p-6 sm:p-8 space-y-6">
+          <Card className="auth-panel p-6 sm:p-8 space-y-6">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800">
               <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">Verification Status</span>
               <Badge variant="amber">
@@ -187,7 +187,7 @@ export const CompleteProfilePage: React.FC = () => {
     <div className="min-h-[85vh] flex items-center justify-center px-4 py-12">
       <div className="max-w-lg w-full space-y-6">
         <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-brand-blue to-brand-cyan flex items-center justify-center text-white mx-auto shadow-glow-blue">
+          <div className="auth-emblem">
             <GraduationCap className="w-6 h-6" />
           </div>
           <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
@@ -232,7 +232,7 @@ export const CompleteProfilePage: React.FC = () => {
           </div>
         )}
 
-        <Card className="p-6 sm:p-8">
+        <Card className="auth-panel p-6 sm:p-8">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <Input
               label="Full Name"

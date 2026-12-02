@@ -61,7 +61,7 @@ export const StudentOverviewPage: React.FC = () => {
   return (
     <div className="space-y-8 animate-in fade-in duration-300">
       {/* Personalized Welcome Banner */}
-      <div className="p-6 sm:p-9 rounded-[28px] bg-gradient-to-br from-[#172e6e] via-brand-blue to-[#037f99] text-white shadow-premium relative overflow-hidden">
+      <div className="student-welcome p-6 sm:p-9 rounded-xl text-white relative overflow-hidden">
         <div className="relative z-10 max-w-2xl space-y-3">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/20 text-white text-xs font-semibold backdrop-blur-sm">
             <Sparkles className="w-3.5 h-3.5" />
@@ -70,30 +70,14 @@ export const StudentOverviewPage: React.FC = () => {
           <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
             Welcome back, {user?.fullName || 'Student'}!
           </h1>
-          <p className="text-blue-100 text-xs sm:text-sm leading-relaxed">
+          <p className="text-[#e4eade] text-xs sm:text-sm leading-relaxed">
             Your academic and campus updates, brought together in one focused workspace.
           </p>
 
-          {/* Quick Actions Bar */}
           <div className="pt-2 flex flex-wrap gap-2.5">
-            <Link to="/portal/report">
-              <Button size="sm" className="bg-white text-brand-blue hover:bg-blue-50 font-semibold shadow-sm">
-                <PlusCircle className="w-3.5 h-3.5 mr-1" />
-                Report Campus Issue
-              </Button>
-            </Link>
-            <Link to="/portal/studymate">
-              <Button size="sm" variant="ghost" className="text-white hover:bg-white/20 border border-white/30">
-                <Bot className="w-3.5 h-3.5 mr-1" />
-                Ask StudyMate AI
-              </Button>
-            </Link>
-            <Link to="/portal/timeline">
-              <Button size="sm" variant="ghost" className="text-white hover:bg-white/20 border border-white/30">
-                <Calendar className="w-3.5 h-3.5 mr-1" />
-                View Topic Timeline
-              </Button>
-            </Link>
+            <Link to="/portal/report" className="welcome-link welcome-link-primary"><PlusCircle size={16} /> Report Campus Issue</Link>
+            <Link to="/portal/studymate" className="welcome-link"><Bot size={16} /> Ask StudyMate AI</Link>
+            <Link to="/portal/timeline" className="welcome-link"><Calendar size={16} /> View Topic Timeline</Link>
           </div>
         </div>
       </div>
@@ -101,7 +85,7 @@ export const StudentOverviewPage: React.FC = () => {
       {loadError && (
         <div
           role="alert"
-          className="p-4 rounded-xl border border-red-500/30 bg-red-950/20 text-red-200 text-xs sm:text-sm flex items-center justify-between"
+          className="p-4 rounded-xl border border-red-500/30 bg-red-50 text-red-800 dark:bg-red-950/30 dark:text-red-200 text-xs sm:text-sm flex items-center justify-between"
         >
           <span>{loadError}</span>
         </div>

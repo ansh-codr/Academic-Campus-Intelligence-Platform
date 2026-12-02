@@ -33,7 +33,7 @@ export const ForgotPasswordPage: React.FC = () => {
     <div className="min-h-[80vh] flex items-center justify-center px-4 py-12">
       <div className="max-w-md w-full space-y-6">
         <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-950 text-brand-blue flex items-center justify-center mx-auto shadow-sm">
+          <div className="auth-emblem">
             <KeyRound className="w-6 h-6" />
           </div>
           <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
@@ -44,7 +44,7 @@ export const ForgotPasswordPage: React.FC = () => {
           </p>
         </div>
 
-        <Card className="p-6 sm:p-8">
+        <Card className="auth-panel p-6 sm:p-8">
           {isSent ? (
             <div className="space-y-4 text-center py-4">
               <CheckCircle className="w-10 h-10 text-emerald-500 mx-auto" />

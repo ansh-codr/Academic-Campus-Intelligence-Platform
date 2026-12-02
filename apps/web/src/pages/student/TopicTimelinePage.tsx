@@ -144,14 +144,16 @@ export const TopicTimelinePage: React.FC = () => {
           </select>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold text-slate-500 uppercase">Status:</span>
-          <div className="flex gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs">
+        <div className="flex flex-wrap items-center gap-2">
+          <span id="timeline-status-label" className="text-xs font-semibold text-slate-500 uppercase">Status</span>
+          <div role="group" aria-labelledby="timeline-status-label" className="flex flex-wrap gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs">
             {(['ALL', 'COMPLETED', 'ONGOING', 'UPCOMING'] as const).map((status) => (
               <button
                 key={status}
+                type="button"
+                aria-pressed={selectedStatus === status}
                 onClick={() => setSelectedStatus(status)}
-                className={`px-3 py-1 rounded-lg font-semibold transition-all ${
+                className={`px-2 sm:px-3 py-2 rounded-lg font-semibold transition-colors ${
                   selectedStatus === status
                     ? 'bg-white dark:bg-brand-cardDark text-brand-blue shadow-sm'
                     : 'text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'

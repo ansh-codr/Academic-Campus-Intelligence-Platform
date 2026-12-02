@@ -80,7 +80,7 @@ export const StudentRegisterPage: React.FC = () => {
     <div className="min-h-[85vh] flex items-center justify-center px-4 py-12">
       <div className="max-w-md w-full space-y-6">
         <div className="text-center space-y-2">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-brand-blue to-brand-cyan flex items-center justify-center text-white mx-auto shadow-glow-blue">
+          <div className="auth-emblem">
             <GraduationCap className="w-6 h-6" />
           </div>
           <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
@@ -119,7 +119,7 @@ export const StudentRegisterPage: React.FC = () => {
           </div>
         )}
 
-        <Card className="p-6 sm:p-8">
+        <Card className="auth-panel p-6 sm:p-8">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <Input
               label="Full Name"
@@ -168,7 +168,7 @@ export const StudentRegisterPage: React.FC = () => {
               className="w-full mt-3"
               isLoading={isSubmitting}
             >
-              <span>Create Account in Firebase</span>
+              <span>Create account</span>
               <ArrowRight className="w-4 h-4 ml-1" />
             </Button>
           </form>
@@ -218,7 +218,7 @@ export const StudentRegisterPage: React.FC = () => {
           <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 text-center text-xs text-slate-500">
             Already have an account?{' '}
             <Link to="/auth/login" className="font-bold text-brand-blue hover:underline">
-              Sign In with Firebase &rarr;
+              Sign in &rarr;
             </Link>
           </div>
         </Card>

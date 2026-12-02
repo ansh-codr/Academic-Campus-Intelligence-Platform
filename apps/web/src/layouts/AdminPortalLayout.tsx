@@ -1,10 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { BrandMark } from '@/components/common/BrandMark';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { Badge } from '@/components/ui/Badge';
 import {
-  ShieldAlert,
   LayoutDashboard,
   Users,
   GraduationCap,
@@ -31,6 +31,24 @@ import { cn } from '@/lib/utils';
 export const AdminPortalLayout: React.FC = () => {
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const closeNavigation = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    let frame: number;
+    const focusCloseButton = () => {
+      const button = closeNavigation.current;
+      if (!button || getComputedStyle(button).display === 'none') return;
+      if (getComputedStyle(button).visibility === 'visible') {
+        button.focus({ preventScroll: true });
+      } else {
+        frame = requestAnimationFrame(focusCloseButton);
+      }
+    };
+    frame = requestAnimationFrame(focusCloseButton);
+    return () => cancelAnimationFrame(frame);
+  }, [mobileOpen]);
+
   const location = useLocation();
   const { user, logout } = useAuth();
 
@@ -72,7 +90,8 @@ export const AdminPortalLayout: React.FC = () => {
   ];
 
   return (
-    <div className="min-h-screen flex bg-[#0b1220] text-slate-100">
+    <div className="campus-workspace admin-workspace min-h-screen flex bg-[#0b1220] text-slate-100">
+      <a href="#workspace-main" className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:bg-white focus:text-slate-900 focus:px-4 focus:py-3">Skip to workspace content</a>
       {/* Mobile Drawer */}
       {mobileOpen && (
         <div
@@ -83,27 +102,22 @@ export const AdminPortalLayout: React.FC = () => {
 
       {/* Admin Sidebar */}
       <aside
+        id="admin-navigation"
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && mobileOpen) {
+            setMobileOpen(false);
+            document.getElementById('admin-navigation-toggle')?.focus();
+          }
+        }}
         className={cn(
-          'fixed lg:sticky top-0 h-screen z-50 flex flex-col border-r border-slate-800 bg-[#0d1627] transition-all duration-300',
+          'fixed lg:sticky top-0 h-screen z-50 flex flex-col border-r border-slate-800 bg-[#0d1627] transition-[left,width] duration-300',
           collapsed ? 'w-20' : 'w-72',
-          mobileOpen ? 'left-0' : '-left-full lg:left-0'
+          mobileOpen ? 'visible left-0' : 'invisible -left-full lg:visible lg:left-0'
         )}
       >
         <div className="h-16 flex items-center justify-between px-4 border-b border-slate-800">
-          <Link to="/admin/dashboard" className="flex items-center gap-2.5 overflow-hidden">
-            <div className="w-9 h-9 shrink-0 rounded-xl bg-gradient-to-tr from-amber-500 to-rose-500 flex items-center justify-center text-white shadow-lg">
-              <ShieldAlert className="w-5 h-5" />
-            </div>
-            {!collapsed && (
-              <div className="truncate">
-                <span className="font-extrabold text-base tracking-tight text-white">
-                  Admin Command
-                </span>
-                <p className="text-[10px] text-amber-400 font-semibold uppercase tracking-wider">
-                  SolveSphere AI
-                </p>
-              </div>
-            )}
+          <Link to="/admin/dashboard" aria-label={collapsed ? 'Staff workspace' : undefined} className="min-w-0 overflow-hidden">
+            <BrandMark compact={collapsed} inverse />
           </Link>
 
           <button
@@ -113,7 +127,10 @@ export const AdminPortalLayout: React.FC = () => {
             {collapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
           </button>
           <button
-            aria-label="Close admin navigation" onClick={() => setMobileOpen(false)}
+            ref={closeNavigation} aria-label="Close admin navigation" onClick={() => {
+              setMobileOpen(false);
+              document.getElementById('admin-navigation-toggle')?.focus();
+            }}
             className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white"
           >
             <X className="w-5 h-5" />
@@ -208,11 +225,11 @@ export const AdminPortalLayout: React.FC = () => {
       </aside>
 
       {/* Main Admin Page Area */}
-      <div className="flex-1 flex flex-col min-w-0 bg-slate-900 text-slate-100">
+      <div className="admin-content flex-1 flex flex-col min-w-0 text-slate-100">
         <header className="sticky top-0 z-30 h-16 bg-slate-950/80 backdrop-blur-md border-b border-slate-800 px-4 sm:px-6 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
-              aria-label="Open admin navigation" onClick={() => setMobileOpen(true)}
+              id="admin-navigation-toggle" aria-label="Open admin navigation" aria-expanded={mobileOpen} aria-controls="admin-navigation" onClick={() => setMobileOpen(true)}
               className="lg:hidden p-2 rounded-xl text-slate-400 hover:bg-slate-800"
             >
               <Menu className="w-5 h-5" />
@@ -238,9 +255,9 @@ export const AdminPortalLayout: React.FC = () => {
         </header>
 
         {/* Content View */}
-        <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full flex-1">
-          <Outlet />
-        </div>
+        <main id="workspace-main" tabIndex={-1} className="workspace-page p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full min-w-0 flex-1">
+          <div className="route-enter min-w-0" key={location.pathname}><Outlet /></div>
+        </main>
       </div>
     </div>
   );

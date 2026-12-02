@@ -8,9 +8,10 @@ export const Skeleton: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
   return (
     <div
       className={cn(
-        'animate-pulse rounded-xl bg-slate-200/80 dark:bg-slate-800',
+        'workspace-skeleton rounded-lg bg-slate-200/80 dark:bg-slate-800',
         className
       )}
+      aria-hidden="true"
       {...props}
     />
   );
