@@ -24,6 +24,9 @@ function initFirebaseAdmin() {
       const raw = process.env.FIREBASE_SERVICE_ACCOUNT_KEY.trim();
       const jsonStr = raw.startsWith('{') ? raw : Buffer.from(raw, 'base64').toString('utf8');
       certObject = JSON.parse(jsonStr);
+      if (certObject && typeof certObject.private_key === 'string') {
+        certObject.private_key = certObject.private_key.replace(/\\n/g, '\n');
+      }
     } catch (err: any) {
       console.error('[Vercel API] Error parsing FIREBASE_SERVICE_ACCOUNT_KEY:', err.message);
     }
@@ -86,6 +89,26 @@ export default async function handler(req: VercelApiRequest, res: VercelApiRespo
     res.setHeader('Content-Type', 'application/json');
     res.end(JSON.stringify({
       error: { message: 'Missing function name in request route.', status: 'INVALID_ARGUMENT' }
+    }));
+    return;
+  }
+
+  if (fnName === 'firebaseStatus') {
+    let firestoreOk = false;
+    let firestoreError: string | null = null;
+    try {
+      await admin.firestore().collection('subjects').limit(1).get();
+      firestoreOk = true;
+    } catch (e: any) {
+      firestoreError = e.message || String(e);
+    }
+    res.statusCode = 200;
+    res.setHeader('Content-Type', 'application/json');
+    res.end(JSON.stringify({
+      hasServiceAccountEnv: Boolean(process.env.FIREBASE_SERVICE_ACCOUNT_KEY),
+      projectId: admin.app().options.projectId || null,
+      firestoreOk,
+      firestoreError,
     }));
     return;
   }
