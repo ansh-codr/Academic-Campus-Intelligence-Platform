@@ -39,3 +39,19 @@ test('marketing preview never claims real analytics data',()=>{
   assert.match(hero,/Get Started Free/);
   assert.match(preview,/Sample view/);
 });
+
+test('problem-first routes are connected and preserve existing tools',()=>{
+  const app=read('App.tsx');
+  assert.match(app,/path="overview" element=\{<ServiceSelectionPage/);
+  assert.match(app,/path="campus" element=\{<SolutionRequestsPage/);
+  assert.match(app,/path="academic" element=\{<SolutionRequestsPage/);
+  assert.match(app,/path="learning" element=\{<RequireEnrollment/);
+  assert.match(app,/path="academic-requests" element=\{<SolutionRequestsPage[^\n]*admin/);
+  const requests=read('pages/student/SolutionRequestsPage.tsx');
+  assert.match(requests,/where\('ownerId', '==', uid\)/);
+  assert.match(requests,/addDoc\(collection\(db, 'solutionRequests'\)/);
+  const rules=fs.readFileSync(path.resolve(root,'../../../firestore.rules'),'utf8');
+  assert.match(rules,/match \/solutionRequests\/\{requestId\}/);
+  assert.match(rules,/isOwner\(resource.data.ownerId\)/);
+  assert.match(rules,/isOwner\(request.resource.data.ownerId\)/);
+});
