@@ -22,11 +22,7 @@ export const StudentLoginPage: React.FC = () => {
     try {
       const res = await loginWithGoogle();
       if (!res) return; // Redirect initiated
-      if (res.needsProfileCompletion) {
-        navigate('/auth/complete-profile');
-      } else {
-        navigate('/portal/overview');
-      }
+      navigate(res.profile.role === 'ADMIN' ? '/admin/dashboard' : '/portal/overview');
     } catch (err: any) {
       console.error('Google sign-in failure:', err);
       setLoginError(err.message || 'Google sign-in could not be completed.');
@@ -51,11 +47,11 @@ export const StudentLoginPage: React.FC = () => {
     setIsSubmitting(true);
     setLoginError(null);
     try {
-      await login(data.email, data.password);
-      navigate('/portal/overview');
+      const profile = await login(data.email, data.password);
+      navigate(profile.role === 'ADMIN' ? '/admin/dashboard' : '/portal/overview');
     } catch (err: any) {
       console.error('Login error:', err);
-      let msg = 'Invalid university email or password.';
+      let msg = 'Invalid email or password.';
       if (
         err.code === 'auth/user-not-found' ||
         err.code === 'auth/wrong-password' ||
@@ -63,7 +59,7 @@ export const StudentLoginPage: React.FC = () => {
       ) {
         msg = 'Incorrect credentials. Please verify your email and password.';
       } else if (err.code === 'auth/user-disabled') {
-        msg = 'This student account has been disabled. Please contact the campus administrator.';
+        msg = 'This account has been disabled. Please contact the campus administrator.';
       } else if (err.code === 'auth/too-many-requests') {
         msg = 'Too many failed login attempts. Please wait a moment and try again or reset your password.';
       } else if (err.code === 'auth/network-request-failed') {
@@ -83,10 +79,10 @@ export const StudentLoginPage: React.FC = () => {
             <GraduationCap className="w-6 h-6" />
           </div>
           <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
-            Student Sign In
+            User Sign In
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Access your verified academic curriculum and campus maintenance portal.
+            Sign in to find solutions for campus and academic problems.
           </p>
         </div>
 
@@ -100,7 +96,7 @@ export const StudentLoginPage: React.FC = () => {
         <Card className="auth-panel p-6 sm:p-8">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
             <Input
-              label="University Email"
+              label="Email"
               type="email"
               placeholder="e.g. yourname@institution.edu"
               error={errors.email?.message}
@@ -182,7 +178,7 @@ export const StudentLoginPage: React.FC = () => {
           <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 text-center text-xs text-slate-500">
             Don&apos;t have an account yet?{' '}
             <Link to="/auth/register" className="font-bold text-brand-blue hover:underline">
-              Register Student Account &rarr;
+              Create User Account &rarr;
             </Link>
           </div>
         </Card>

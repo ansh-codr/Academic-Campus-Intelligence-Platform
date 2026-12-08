@@ -77,13 +77,14 @@ export const StudentPortalLayout: React.FC = () => {
     {
       title: 'GENERAL',
       items: [
-        { label: 'Overview', path: '/portal/overview', icon: LayoutDashboard },
+        { label: 'Choose Solutions', path: '/portal/overview', icon: LayoutDashboard },
       ],
     },
     {
-      title: 'MODULE A: ACADEMIC INTELLIGENCE',
+      title: 'ACADEMIC SOLUTIONS',
       items: [
-        { label: 'Academic Dashboard', path: '/portal/academic', icon: GraduationCap },
+        { label: 'Academic Solutions', path: '/portal/academic', icon: GraduationCap },
+        { label: 'Learning Dashboard', path: '/portal/learning', icon: GraduationCap },
         { label: 'My Subjects', path: '/portal/subjects', icon: BookOpen },
         { label: 'Topic Timeline', path: '/portal/timeline', icon: CalendarDays },
         { label: 'Study Resources', path: '/portal/resources', icon: FileText },
@@ -92,9 +93,10 @@ export const StudentPortalLayout: React.FC = () => {
       ],
     },
     {
-      title: 'MODULE B: CAMPUS INTELLIGENCE',
+      title: 'CAMPUS SOLUTIONS',
       items: [
-        { label: 'Campus Dashboard', path: '/portal/campus', icon: Building },
+        { label: 'Campus Solutions', path: '/portal/campus', icon: Building },
+        { label: 'Campus Guide', path: '/portal/campus-guide', icon: Building },
         { label: 'Campus Care AI', path: '/portal/campus-care', icon: Sparkles, badge: 'AI' },
         { label: 'Report an Issue', path: '/portal/report', icon: PlusCircle, highlight: true },
         { label: 'My Tickets', path: '/portal/tickets', icon: Ticket },
@@ -139,7 +141,7 @@ export const StudentPortalLayout: React.FC = () => {
       >
         {/* Brand Header */}
         <div className="h-16 flex items-center justify-between px-4 border-b border-slate-100 dark:border-slate-800">
-          <Link to="/portal/overview" aria-label={collapsed ? 'Student workspace' : undefined} className="min-w-0 overflow-hidden">
+          <Link to="/portal/overview" aria-label={collapsed ? 'Solutions workspace' : undefined} className="min-w-0 overflow-hidden">
             <BrandMark compact={collapsed} />
           </Link>
 
@@ -239,7 +241,7 @@ export const StudentPortalLayout: React.FC = () => {
             {!collapsed && (
               <div className="truncate flex-1">
                 <p className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate">
-                  {user?.fullName || 'Student'}
+                  {user?.fullName || 'User'}
                 </p>
                 <p className="text-[10px] text-slate-400 truncate">
                   {user?.studentId ? user.studentId : (user?.email || 'Authenticated')}
@@ -274,7 +276,7 @@ export const StudentPortalLayout: React.FC = () => {
               <span className="text-slate-400">Student workspace</span>
               <span className="text-slate-300 dark:text-slate-700">/</span>
               <span className="font-semibold text-brand-blue dark:text-brand-cyan">
-                Semester {user?.semester ?? 1}
+                {user?.semester ? 'Semester ' + user.semester : 'General access'}
               </span>
             </div>
             <Badge variant="green" size="sm" className="hidden sm:inline-flex">
@@ -303,7 +305,7 @@ export const StudentPortalLayout: React.FC = () => {
             <div className="flex items-center gap-2">
               <Mail className="w-4 h-4 text-amber-500 shrink-0" />
               <span>
-                <strong>Email verification pending:</strong> Please verify your university email ({user.email}) for full account security.
+                <strong>Email verification pending:</strong> Please verify your email ({user.email}) for full account security.
               </span>
             </div>
             <div className="flex items-center gap-2 text-xs">

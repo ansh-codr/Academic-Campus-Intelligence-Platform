@@ -19,6 +19,8 @@ const ForgotPasswordPage = React.lazy(() => import('@/pages/auth/ForgotPasswordP
 const AdminLoginPage = React.lazy(() => import('@/pages/auth/AdminLoginPage').then((module) => ({ default: module.AdminLoginPage })));
 
 // Student Portal Pages
+import { ServiceSelectionPage } from '@/pages/student/ServiceSelectionPage';
+import { SolutionRequestsPage } from '@/pages/student/SolutionRequestsPage';
 const StudentOverviewPage = React.lazy(() => import('@/pages/student/StudentOverviewPage').then((module) => ({ default: module.StudentOverviewPage })));
 const AcademicDashboardPage = React.lazy(() => import('@/pages/student/AcademicDashboardPage').then((module) => ({ default: module.AcademicDashboardPage })));
 const MySubjectsPage = React.lazy(() => import('@/pages/student/MySubjectsPage').then((module) => ({ default: module.MySubjectsPage })));
@@ -50,7 +52,7 @@ import { ShieldAlert } from 'lucide-react';
 
 // Protected Route Guard: Requires Authenticated Student or Admin
 const RequireAuth: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { user, role, isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading } = useAuth();
   const location = useLocation();
 
   if (isLoading) {
@@ -68,18 +70,18 @@ const RequireAuth: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     return <Navigate to="/auth/login" state={{ from: location }} replace />;
   }
 
-  // If a student signed in via Google and lacks an enrollment number and submission, guide them to complete onboarding
-  if (
-    role === 'STUDENT' &&
-    user &&
-    !user.studentId &&
-    (!user.enrollmentStatus || user.enrollmentStatus === 'INCOMPLETE') &&
-    location.pathname !== '/auth/complete-profile'
-  ) {
-    return <Navigate to="/auth/complete-profile" replace />;
-  }
-
   return <>{children}</>;
+};
+
+// Keep student-specific learning services behind verified enrollment.
+const RequireEnrollment: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { user, role } = useAuth();
+  if (role === 'ADMIN' || (user?.studentId && user.enrollmentStatus === 'VERIFIED')) return <>{children}</>;
+  return <section className="mx-auto max-w-xl space-y-4 rounded-2xl border border-slate-200 p-6 dark:border-slate-700">
+    <h1 className="text-2xl font-bold">Student enrollment required</h1>
+    <p>This institutional learning service requires verified student enrollment. General academic and campus requests remain available.</p>
+    <div className="flex flex-wrap gap-4 text-brand-blue font-semibold"><Link to="/auth/complete-profile">Verify enrollment</Link><Link to="/portal/academic">Academic Solutions</Link></div>
+  </section>;
 };
 
 // Protected Route Guard: Requires Verified ADMIN Role Custom Claim
@@ -179,14 +181,18 @@ export function App() {
                 }
               >
                 <Route index element={<Navigate to="/portal/overview" replace />} />
-                <Route path="overview" element={<StudentOverviewPage />} />
-                <Route path="academic" element={<AcademicDashboardPage />} />
-                <Route path="subjects" element={<MySubjectsPage />} />
-                <Route path="timeline" element={<TopicTimelinePage />} />
-                <Route path="resources" element={<StudyResourcesPage />} />
-                <Route path="studymate" element={<StudyMateAiPage />} />
-                <Route path="practice" element={<PracticeQuizzesPage />} />
-                <Route path="campus" element={<CampusDashboardPage />} />
+                <Route path="overview" element={<ServiceSelectionPage />} />
+                <Route path="legacy-overview" element={<RequireEnrollment><StudentOverviewPage /></RequireEnrollment>} />
+                <Route path="academic" element={<SolutionRequestsPage key="academic" area="academic" />} />
+                <Route path="academic-requests" element={<Navigate to="/portal/academic" replace />} />
+                <Route path="learning" element={<RequireEnrollment><AcademicDashboardPage /></RequireEnrollment>} />
+                <Route path="subjects" element={<RequireEnrollment><MySubjectsPage /></RequireEnrollment>} />
+                <Route path="timeline" element={<RequireEnrollment><TopicTimelinePage /></RequireEnrollment>} />
+                <Route path="resources" element={<RequireEnrollment><StudyResourcesPage /></RequireEnrollment>} />
+                <Route path="studymate" element={<RequireEnrollment><StudyMateAiPage /></RequireEnrollment>} />
+                <Route path="practice" element={<RequireEnrollment><PracticeQuizzesPage /></RequireEnrollment>} />
+                <Route path="campus" element={<SolutionRequestsPage key="campus" area="campus" />} />
+                <Route path="campus-guide" element={<CampusDashboardPage />} />
                 <Route path="campus-care" element={<CampusCareAiPage />} />
                 <Route path="report" element={<ReportIssuePage />} />
                 <Route path="tickets" element={<MyTicketsPage />} />
@@ -207,6 +213,8 @@ export function App() {
               >
                 <Route index element={<Navigate to="/admin/dashboard" replace />} />
                 <Route path="dashboard" element={<AdminDashboardPage />} />
+                <Route path="campus-requests" element={<SolutionRequestsPage key="admin-campus" area="campus" admin />} />
+                <Route path="academic-requests" element={<SolutionRequestsPage key="admin-academic" area="academic" admin />} />
                 <Route path="enrollments" element={<AdminEnrollmentsPage />} />
                 <Route path="students" element={<AdminStudentsPage />} />
                 <Route path="subjects" element={<AdminAcademicManagementPage />} />

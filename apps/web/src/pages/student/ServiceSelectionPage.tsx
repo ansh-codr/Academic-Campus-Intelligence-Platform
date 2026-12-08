@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Building2, GraduationCap, ArrowRight, BookOpen, Ticket, ShieldCheck } from 'lucide-react';
+import { Building2, GraduationCap, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 
 export const ServiceSelectionPage: React.FC = () => {
@@ -25,10 +25,6 @@ export const ServiceSelectionPage: React.FC = () => {
           <p className="text-slate-600 dark:text-slate-300">Find help with subject doubts, assignments, exams, marks, syllabus, study resources and academic concerns.</p>
           <div className="mt-auto flex items-center justify-between rounded-xl bg-violet-700 px-4 py-3 font-semibold text-white">Explore Academics <ArrowRight size={20}/></div>
         </Link>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-2 text-sm">
-        <Link to="/portal/tickets" className="flex items-center gap-3 rounded-xl border border-slate-200 p-4 dark:border-slate-700"><Ticket size={20}/> Track existing campus tickets <ArrowRight className="ml-auto" size={16}/></Link>
-        <Link to="/portal/academic-requests" className="flex items-center gap-3 rounded-xl border border-slate-200 p-4 dark:border-slate-700"><BookOpen size={20}/> Track academic requests <ArrowRight className="ml-auto" size={16}/></Link>
       </div>
       <p className="flex items-start gap-2 text-sm text-slate-500 dark:text-slate-400"><ShieldCheck size={18} className="shrink-0"/> Enrollment verification is only needed for protected institutional student services. <Link to="/auth/complete-profile" className="underline">Manage enrollment</Link></p>
     </section>

@@ -142,6 +142,30 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Private problem-first requests; institutional enrollment is not required.
+    match /solutionRequests/{requestId} {
+      function validCategory(d) {
+        return (d.area == 'campus' && d.category in ['Maintenance', 'Events', 'Faculty or staff concerns', 'Hostel', 'Wi-Fi and IT', 'Facilities', 'Other'])
+          || (d.area == 'academic' && d.category in ['Subject doubts', 'Assignments', 'Exams', 'Marks', 'Syllabus', 'Study resources', 'Academic grievances', 'Other']);
+      }
+      allow read: if isAdmin() || isOwner(resource.data.ownerId);
+      allow create: if isAuthenticated() && request.auth.token.email_verified == true
+        && request.resource.data.keys().hasAll(['ownerId','area','category','title','description','status','resolution','createdAt','updatedAt'])
+        && request.resource.data.keys().hasOnly(['ownerId','area','category','title','description','status','resolution','createdAt','updatedAt'])
+        && isOwner(request.resource.data.ownerId)
+        && validCategory(request.resource.data)
+        && shortText(request.resource.data.title, 120) && request.resource.data.title.size() >= 3
+        && shortText(request.resource.data.description, 4000) && request.resource.data.description.size() >= 10
+        && request.resource.data.status == 'Submitted' && request.resource.data.resolution == ''
+        && request.resource.data.createdAt == request.time && request.resource.data.updatedAt == request.time;
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','resolution','updatedAt'])
+        && request.resource.data.status in ['Submitted','In review','Resolved']
+        && shortText(request.resource.data.resolution, 2000)
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
     // Complaints / Maintenance Tickets
     match /complaints/{complaintId} {
       // Students can read their own complaints; Admins can read all complaints

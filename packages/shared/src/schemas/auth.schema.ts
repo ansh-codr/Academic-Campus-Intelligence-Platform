@@ -9,12 +9,12 @@ export const StudentRegisterSchema = z
     email: z
       .string()
       .min(5, 'Email is required')
-      .email('Please enter a valid university email address'),
+      .email('Please enter a valid email address'),
     studentId: z
       .string()
       .min(4, 'Student ID / Login ID must be at least 4 characters')
       .max(30, 'Student ID cannot exceed 30 characters')
-      .regex(/^[a-zA-Z0-9_-]+$/, 'Student ID can only contain letters, numbers, hyphens, and underscores'),
+      .regex(/^[a-zA-Z0-9_-]+$/, 'Student ID can only contain letters, numbers, hyphens, and underscores').optional(),
     password: z
       .string()
       .min(8, 'Password must be at least 8 characters')
@@ -30,7 +30,7 @@ export const StudentRegisterSchema = z
 export type StudentRegisterInput = z.infer<typeof StudentRegisterSchema>;
 
 export const StudentLoginSchema = z.object({
-  email: z.string().email('Please enter a valid university email address'),
+  email: z.string().email('Please enter a valid email address'),
   password: z.string().min(1, 'Password is required'),
 });
 

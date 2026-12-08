@@ -64,6 +64,7 @@ export const AdminPortalLayout: React.FC = () => {
     {
       title: 'ACADEMIC MANAGEMENT',
       items: [
+        { label: 'Academic Requests', path: '/admin/academic-requests', icon: BookOpen },
         { label: 'All Subjects', path: '/admin/subjects', icon: BookOpen },
         { label: 'Topic Timeline Updates', path: '/admin/topic-updates', icon: CalendarCheck2 },
         { label: 'Resource Verification', path: '/admin/resources', icon: FileCheck2 },
@@ -72,6 +73,7 @@ export const AdminPortalLayout: React.FC = () => {
     {
       title: 'CAMPUS COMPLAINTS & TRIAGE',
       items: [
+        { label: 'Campus Requests', path: '/admin/campus-requests', icon: AlertTriangle },
         { label: 'All Complaints', path: '/admin/complaints', icon: AlertTriangle },
         { label: 'AI Issue Clusters', path: '/admin/clusters', icon: Network, highlight: true },
         { label: 'Ticket Assignments', path: '/admin/assignments', icon: UserCheck },
