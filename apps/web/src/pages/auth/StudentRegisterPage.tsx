@@ -23,11 +23,7 @@ export const StudentRegisterPage: React.FC = () => {
     try {
       const res = await loginWithGoogle();
       if (!res) return; // Redirect initiated
-      if (res.needsProfileCompletion) {
-        navigate('/auth/complete-profile');
-      } else {
-        navigate('/portal/overview');
-      }
+      navigate(res.profile.role === 'ADMIN' ? '/admin/dashboard' : '/portal/overview');
     } catch (err: any) {
       console.error('Google sign-up failure:', err);
       setAuthError(err.message || 'Google registration could not be completed.');
@@ -45,7 +41,6 @@ export const StudentRegisterPage: React.FC = () => {
     defaultValues: {
       fullName: '',
       email: '',
-      studentId: '',
       password: '',
       confirmPassword: '',
     },
@@ -58,7 +53,7 @@ export const StudentRegisterPage: React.FC = () => {
       await registerStudent(data);
       setRegisteredSuccess(true);
       setTimeout(() => {
-        navigate('/auth/complete-profile', { state: { studentId: data.studentId } });
+        navigate('/portal/overview');
       }, 1500);
     } catch (err: any) {
       console.error('Registration failed:', err);
@@ -84,10 +79,10 @@ export const StudentRegisterPage: React.FC = () => {
             <GraduationCap className="w-6 h-6" />
           </div>
           <h1 className="text-2xl font-extrabold text-slate-900 dark:text-white">
-            Student Registration
+            Create your account
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Create your account with your verified university credentials.
+            Open to students, faculty, staff and other campus users.
           </p>
         </div>
 
@@ -95,7 +90,7 @@ export const StudentRegisterPage: React.FC = () => {
         <div className="p-3.5 rounded-2xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900 text-xs text-brand-blue dark:text-blue-300 flex items-start gap-2">
           <Info className="w-4 h-4 shrink-0 mt-0.5" />
           <span>
-            <strong>Official Authentication:</strong> Student credentials and profiles are securely stored in Firebase Auth and Cloud Firestore. A verification email will be dispatched upon registration.
+            <strong>Official Authentication:</strong> Account credentials and profiles are securely stored in Firebase Auth and Cloud Firestore. A verification email will be dispatched upon registration.
           </span>
         </div>
 
@@ -114,7 +109,7 @@ export const StudentRegisterPage: React.FC = () => {
             </div>
             <p className="text-[11px] font-normal text-emerald-700 dark:text-emerald-400 pl-6 flex items-center gap-1">
               <Mail className="w-3.5 h-3.5" />
-              Verification link dispatched to your email. Launching your student portal...
+              Verification link dispatched to your email. Launching your solutions portal...
             </p>
           </div>
         )}
@@ -129,7 +124,7 @@ export const StudentRegisterPage: React.FC = () => {
             />
 
             <Input
-              label="University Email"
+              label="Email"
               type="email"
               placeholder="e.g. student@institution.edu"
               error={errors.email?.message}
@@ -137,13 +132,6 @@ export const StudentRegisterPage: React.FC = () => {
               {...register('email')}
             />
 
-            <Input
-              label="Student ID / Enrollment Number"
-              placeholder="e.g. STU-2026-1042"
-              error={errors.studentId?.message}
-              helperText="Letters, numbers, and hyphens only."
-              {...register('studentId')}
-            />
 
             <Input
               label="Password"
