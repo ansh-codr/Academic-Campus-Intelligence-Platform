@@ -73,6 +73,17 @@ const RequireAuth: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   return <>{children}</>;
 };
 
+// Keep student-specific learning services behind verified enrollment.
+const RequireEnrollment: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { user, role } = useAuth();
+  if (role === 'ADMIN' || (user?.studentId && user.enrollmentStatus === 'VERIFIED')) return <>{children}</>;
+  return <section className="mx-auto max-w-xl space-y-4 rounded-2xl border border-slate-200 p-6 dark:border-slate-700">
+    <h1 className="text-2xl font-bold">Student enrollment required</h1>
+    <p>This institutional learning service requires verified student enrollment. General academic and campus requests remain available.</p>
+    <div className="flex flex-wrap gap-4 text-brand-blue font-semibold"><Link to="/auth/complete-profile">Verify enrollment</Link><Link to="/portal/academic">Academic Solutions</Link></div>
+  </section>;
+};
+
 // Protected Route Guard: Requires Verified ADMIN Role Custom Claim
 const RequireAdmin: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { isAuthenticated, role, isLoading } = useAuth();
@@ -171,15 +182,15 @@ export function App() {
               >
                 <Route index element={<Navigate to="/portal/overview" replace />} />
                 <Route path="overview" element={<ServiceSelectionPage />} />
-                <Route path="legacy-overview" element={<StudentOverviewPage />} />
+                <Route path="legacy-overview" element={<RequireEnrollment><StudentOverviewPage /></RequireEnrollment>} />
                 <Route path="academic" element={<SolutionRequestsPage key="academic" area="academic" />} />
                 <Route path="academic-requests" element={<Navigate to="/portal/academic" replace />} />
-                <Route path="learning" element={<AcademicDashboardPage />} />
-                <Route path="subjects" element={<MySubjectsPage />} />
-                <Route path="timeline" element={<TopicTimelinePage />} />
-                <Route path="resources" element={<StudyResourcesPage />} />
-                <Route path="studymate" element={<StudyMateAiPage />} />
-                <Route path="practice" element={<PracticeQuizzesPage />} />
+                <Route path="learning" element={<RequireEnrollment><AcademicDashboardPage /></RequireEnrollment>} />
+                <Route path="subjects" element={<RequireEnrollment><MySubjectsPage /></RequireEnrollment>} />
+                <Route path="timeline" element={<RequireEnrollment><TopicTimelinePage /></RequireEnrollment>} />
+                <Route path="resources" element={<RequireEnrollment><StudyResourcesPage /></RequireEnrollment>} />
+                <Route path="studymate" element={<RequireEnrollment><StudyMateAiPage /></RequireEnrollment>} />
+                <Route path="practice" element={<RequireEnrollment><PracticeQuizzesPage /></RequireEnrollment>} />
                 <Route path="campus" element={<SolutionRequestsPage key="campus" area="campus" />} />
                 <Route path="campus-guide" element={<CampusDashboardPage />} />
                 <Route path="campus-care" element={<CampusCareAiPage />} />
